@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitation Studio</title><link rel="stylesheet" href="style.css">
+<script src="backend-config.js"></script>
+<script>
+  if (!window.POCKETBASE_URL && !["127.0.0.1","localhost"].includes(location.hostname)) {
+    location.replace("api-fallback.html");
+  }
+</script>
+<style>
+#tinjau div{width:273px;height:591px;overflow:hidden;border:1px solid #999;border-radius:16px;background:#fff;margin:6px auto}
+#layar{width:390px;height:844px;border:0;transform:scale(.7);transform-origin:0 0}
+@media(min-width:1100px){#tinjau{position:fixed;right:24px;top:16px;text-align:center}}
+</style>
+</head>
+<body><main>
+<h1>Invitation Studio</h1>
+<form id="login" class="card">
+  <input name="identity" type="email" placeholder="Email admin" required>
+  <input name="password" type="password" placeholder="Kata sandi" required>
+  <button>Masuk</button>
+</form>
+<div id="panel" hidden>
+  <form id="f" class="card">
+    <input name="title" placeholder="Judul, misal: Walimatul Ursy Fulan &amp; Fulanah" required>
+    <select name="template"><option value="hijau">Hijau islami</option><option value="navy">Navy emas</option><option value="mawar">Mawar lembut</option><option value="premium">Hijau Emas Premium</option><option value="kampar">Menyusuri Kampar</option><option value="masjid">Masjid</option></select>
+    <details style="margin:8px 0;text-align:left"><summary style="cursor:pointer">Template siap pakai</summary>
+      <div id="galeri" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div></details>
+    <div id="isian"></div>
+    <details style="margin:8px 0;text-align:left"><summary style="cursor:pointer">Pilih animasi</summary>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="fade" checked style="width:auto;margin:0 6px 0 0"> Fade (muncul perlahan)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="slide" checked style="width:auto;margin:0 6px 0 0"> Slide (naik dari bawah)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="zoom" style="width:auto;margin:0 6px 0 0"> Zoom (membesar)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="rotate" style="width:auto;margin:0 6px 0 0"> Rotate (berputar sedikit)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="flip" style="width:auto;margin:0 6px 0 0"> Flip (membalik)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="bounce" style="width:auto;margin:0 6px 0 0"> Bounce (memantul, menggantikan Slide)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="pulse" checked style="width:auto;margin:0 6px 0 0"> Pulse (tombol berdenyut)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="parallax" style="width:auto;margin:0 6px 0 0"> Parallax (latar bergerak lambat)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="typewriter" style="width:auto;margin:0 6px 0 0"> Typewriter (nama seperti ditulis)</label>
+    <label style="display:block;margin:2px 0"><input name="efek" type="checkbox" value="partikel" checked style="width:auto;margin:0 6px 0 0"> Partikel (kelopak jatuh)</label>
+    </details>
+    <details style="margin:8px 0;text-align:left"><summary style="cursor:pointer">Hiasan (unggah aset desain)</summary><div style="margin:12px 0;padding:8px;border:1px dashed #999">
+        <b>Pustaka aset</b>
+        <input id="pNama" placeholder="Nama aset (boleh kosong)">
+        <input id="pFile" type="file" multiple accept=".png,.webp,.svg,.jpg,.jpeg,.gif">
+        <button type="button" id="pTambah">Tambah ke pustaka</button>
+        <div id="pDaftar" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      </div>
+      <div id="aset"></div>
+      <div id="tinjau"><b>Pratinjau tata letak</b><div><iframe id="layar" title="Pratinjau tata letak"></iframe></div></div></details>
+    <details style="margin:8px 0;text-align:left"><summary style="cursor:pointer">Edit isi tema (Kampar, Premium, Masjid)</summary>
+    <h2>Teks</h2>
+    <label>Tulisan pembuka<input name="teks_pembuka" placeholder="Walimatul Ursy"></label>
+    <label>Tulisan tombol<input name="teks_tombol" placeholder="Buka undangan"></label>
+    <label>Kalimat salam<textarea rows="3" name="teks_salam" placeholder="Dengan memohon rahmat Allah SWT, ..."></textarea></label>
+    <label>Judul bagian acara<input name="teks_judulAcara" placeholder="Hari bahagia"></label>
+    <label>Judul bagian lokasi<input name="teks_judulLokasi" placeholder="Menuju lokasi"></label>
+    <label>Judul turut mengundang<input name="teks_judulTurut" placeholder="Turut mengundang"></label>
+    <label>Kalimat penutup<textarea rows="3" name="teks_penutup" placeholder="Merupakan kehormatan bagi kami ..."></textarea></label>
+    <h2>Warna</h2>
+    <label><input name="pakaiWarna" type="checkbox" style="width:auto"> Pakai warna sendiri</label>
+    <label>Warna utama (gelap)<input name="warna_utama" type="color" value="#2f2d63" style="height:44px;padding:4px"></label>
+    <label>Warna hiasan<input name="warna_aksen" type="color" value="#8a78c4" style="height:44px;padding:4px"></label>
+    <label>Warna latar (terang)<input name="warna_latar" type="color" value="#efeafc" style="height:44px;padding:4px"></label>
+    <h2>Gambar adegan (Kampar 1–5, Masjid 1–10)</h2>
+    <p>Unggah dulu ke Pustaka aset di bagian Hiasan, lalu pilih di sini.</p>
+    <label>1. Sampul (sungai · masjid)<select name="pustakaAdegan1"><option value="">(gambar bawaan)</option></select></label>
+    <label>2. Salam (perahu · halaman masjid)<select name="pustakaAdegan2"><option value="">(gambar bawaan)</option></select></label>
+    <label>3. Mempelai (buku · pria)<select name="pustakaAdegan3"><option value="">(gambar bawaan)</option></select></label>
+    <label>4. Acara (rumah · wanita)<select name="pustakaAdegan4"><option value="">(gambar bawaan)</option></select></label>
+    <label>5. Penutup Kampar (malam) · Masjid: pasangan<select name="pustakaAdegan5"><option value="">(gambar bawaan)</option></select></label>
+    <label>6. Masjid: tangan (akad)<select name="pustakaAdegan6"><option value="">(gambar bawaan)</option></select></label>
+    <label>7. Masjid: lengkung bunga (lokasi)<select name="pustakaAdegan7"><option value="">(gambar bawaan)</option></select></label>
+    <label>8. Masjid: bangku (resepsi)<select name="pustakaAdegan8"><option value="">(gambar bawaan)</option></select></label>
+    <label>9. Masjid: bingkai tanggal<select name="pustakaAdegan9"><option value="">(gambar bawaan)</option></select></label>
+    <label>10. Masjid: senja (penutup)<select name="pustakaAdegan10"><option value="">(gambar bawaan)</option></select></label>
+    <h2>Sembunyikan bagian</h2>
+    <label><input name="sembunyi" type="checkbox" value="mempelai" style="width:auto"> Data mempelai</label>
+    <label><input name="sembunyi" type="checkbox" value="acara" style="width:auto"> Acara</label>
+    <label><input name="sembunyi" type="checkbox" value="hitung" style="width:auto"> Hitung mundur</label>
+    <label><input name="sembunyi" type="checkbox" value="lokasi" style="width:auto"> Lokasi dan denah</label>
+    <label><input name="sembunyi" type="checkbox" value="turut" style="width:auto"> Turut mengundang</label>
+    </details>
+    <label>Template sendiri: gambar latar 1080 × 1920 (maks. 20 MB)<input name="background" type="file" accept="image/*"></label>
+    <label>Atau pilih dari pustaka<select name="pustakaLatar"><option value="">(tidak dipakai)</option></select></label>
+    <label><input name="hapuslatar" type="checkbox" style="width:auto"> Hapus latar yang tersimpan</label>
+    <label>Foto (maks. 20 MB)<input name="photo" type="file" accept="image/*"></label>
+    <label>Atau pilih dari pustaka<select name="pustakaFoto"><option value="">(tidak dipakai)</option></select></label>
+    <label>Musik MP3 (maks. 10 MB)<input name="music" type="file" accept=".mp3"></label>
+    <label><input name="published" type="checkbox" style="width:auto"> Terbitkan</label>
+    <button>Simpan undangan</button>
+    <button type="button" id="baru">Kosongkan formulir</button>
+  </form>
+  <div id="list"></div>
+</div>
+</main>
+<script>
+// GANTI dengan alamat publik Anda
+const PUBLIC_URL = "https://namaanda.duckdns.org";
+const API = "/api/collections/invitations/records";
+// [kunci, label, jenis] ; baris berisi satu teks = judul bagian
+const isian = [
+ ["urutan","Nama yang ditulis duluan","urutan"],
+ "Calon mempelai pria",["pria","Nama lengkap pria"],["priaPanggil","Nama panggilan pria"],["priaOrtu","Putra keberapa dan nama orang tua","area"],
+ "Calon mempelai wanita",["wanita","Nama lengkap wanita"],["wanitaPanggil","Nama panggilan wanita"],["wanitaOrtu","Putri keberapa dan nama orang tua","area"],
+ "Akad nikah",["akadTgl","Hari dan tanggal akad"],["akadJam","Jam akad"],["akadAlamat","Alamat akad","area"],
+ "Resepsi",["resTgl","Hari dan tanggal resepsi"],["resJam","Jam resepsi"],["resAlamat","Alamat resepsi","area"],
+ "Turut mengundang (satu nama per baris)",["turutW","Pihak perempuan","area"],["turutP","Pihak laki-laki","area"],
+ "Lainnya",["ket","Keterangan tambahan","area"],["maps","Link lokasi resepsi (jadi barcode)"],["denah","Denah lokasi, satu tempat per baris","area"],["wa","WhatsApp konfirmasi, awali 62 (boleh kosong)"]
+];
+const keys = isian.filter(Array.isArray).map(i => i[0]);
+for (const i of isian) {
+  const box = document.getElementById("isian");
+  if (!Array.isArray(i)) { box.insertAdjacentHTML("beforeend", `<h2>${i}</h2>`); continue; }
+  const [k, label, jenis] = i;
+  box.insertAdjacentHTML("beforeend", `<label>${label}${jenis === "area" ? `<textarea name="${k}" rows="4"></textarea>` : jenis === "urutan" ? `<select name="${k}"><option value="wanita">Wanita</option><option value="pria">Pria</option></select>` : `<input name="${k}">`}</label>`);
+}
+const posisi = ["Kiri atas","Tengah atas","Kanan atas","Kiri bawah","Tengah bawah","Kanan bawah"];
+const gerak = [["diam","Diam"],["ayun","Bergoyang"],["layang","Naik turun"],["denyut","Berdenyut"],["kelip","Berkelip"],["masuk","Masuk dari tepi"]];
+posisi.forEach((nama, i) => {
+  const n = i + 1;
+  document.getElementById("aset").insertAdjacentHTML("beforeend", `<div style="margin:12px 0"><b>${nama}</b> <span id="ada${n}"></span>
+    <label>Dari pustaka<select name="pustaka${n}"><option value="">(tidak dipakai)</option></select></label>
+    <input name="aset${n}" type="file" accept=".png,.webp,.svg,.jpg,.jpeg,.gif">
+    <label>Gerakan<select name="gerak${n}">${gerak.map(g => `<option value="${g[0]}">${g[1]}</option>`).join("")}</select></label>
+    <label>Lebar (% layar undangan)<input name="lebar${n}" type="number" min="5" max="100" value="30"></label>
+    <label><input name="hapus${n}" type="checkbox" style="width:auto"> Hapus hiasan ini</label></div>`);
+});
+let token = "", editId = "", items = [], lama = {};
+const $ = id => document.getElementById(id), f = $("f");
+
+async function call(url, opt = {}) {
+  const res = await fetch(url, { ...opt, headers: { Authorization: token, ...opt.headers } });
+  if (!res.ok) { const e = await res.json().catch(() => ({})); alert("Gagal: " + (e.message || res.status) + " " + JSON.stringify(e.data || {})); throw e; }
+  return res.status === 204 ? null : res.json();
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const r = await call("/api/collections/_superusers/auth-with-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+  token = r.token; e.target.hidden = true; $("panel").hidden = false; load(); muatPustaka(); segarkan();
+};
+function reset() { f.reset(); editId = ""; lama = {}; segarkan(); posisi.forEach((p, i) => $("ada" + (i + 1)).textContent = ""); }
+$("baru").onclick = reset;
+
+async function load() {
+  items = (await call(API + "?sort=-created&perPage=200")).items;
+  $("list").textContent = items.length ? "" : "Belum ada undangan. Isi formulir di atas.";
+  for (const r of items) {
+    const card = document.createElement("div"); card.className = "card";
+    card.textContent = r.title + (r.published ? " (terbit)" : " (draf)");
+    const add = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = fn; card.append(b); };
+    add("Ubah", () => {
+      reset(); editId = r.id; lama = r;
+      f.elements.title.value = r.title; f.template.value = r.template; f.published.checked = r.published;
+      const efek = (r.data || {}).efek;
+      if (efek !== undefined) f.querySelectorAll('[name="efek"]').forEach(c => c.checked = efek.split(",").includes(c.value));
+      keys.forEach(k => f.elements[k].value = (r.data || {})[k] || (k === "urutan" ? "wanita" : ""));
+      posisi.forEach((p, i) => {
+        const n = i + 1, set = ((r.data || {}).hiasan || {})[n] || {};
+        f.elements["gerak" + n].value = set.gerak || "diam";
+        f.elements["lebar" + n].value = set.lebar || 30;
+        pilihPustaka(n, set.pustaka || "");
+        $("ada" + n).textContent = r["aset" + n] ? "(sudah ada gambar)" : "";
+      });
+      muatTema(r.data || {});
+      pilihPustaka("Latar", (r.data || {}).latarPustaka || "");
+      pilihPustaka("Foto", (r.data || {}).fotoPustaka || "");
+      segarkan();
+      scrollTo(0, 0);
+    });
+    add("Pratinjau", () => r.published ? open("/?id=" + r.id + "&uji=1") : alert("Terbitkan dulu untuk pratinjau."));
+    add("Salin tautan", () => navigator.clipboard.writeText(PUBLIC_URL + "/?id=" + r.id).then(() => alert("Tautan disalin")));
+    add("Unduh thumbnail", () => unduhThumbnail(r));
+    add("Unduh video", () => unduhVideo(r));
+    add("Hapus", async () => { if (confirm("Hapus " + r.title + "?")) { await call(API + "/" + r.id, { method: "DELETE" }); reset(); load(); } });
+    $("list").append(card);
+  }
+}
+f.onsubmit = async e => {
+  e.preventDefault();
+  const body = new FormData();
+  body.set("title", f.elements.title.value);
+  body.set("template", f.template.value);
+  body.set("published", f.published.checked);
+  const data = Object.fromEntries(keys.map(k => [k, f.elements[k].value]));
+  data.efek = [...f.querySelectorAll('[name="efek"]:checked')].map(c => c.value).join(",");
+  data.hiasan = {};
+  posisi.forEach((p, i) => {
+    const n = i + 1, file = f.elements["aset" + n].files[0];
+    data.hiasan[n] = { gerak: f.elements["gerak" + n].value, lebar: f.elements["lebar" + n].value };
+    const hapus = f.elements["hapus" + n].checked, dariPustaka = f.elements["pustaka" + n].value;
+    if (!file && !hapus && dariPustaka) data.hiasan[n].pustaka = dariPustaka;
+    if (file) body.set("aset" + n, file);
+    else if (hapus || dariPustaka) body.set("aset" + n, "");
+  });
+  if (!f.elements.photo.files[0] && f.elements.pustakaFoto.value) {
+    data.fotoPustaka = f.elements.pustakaFoto.value; body.set("photo", "");
+  }
+  if (!f.elements.background.files[0] && !f.elements.hapuslatar.checked && f.elements.pustakaLatar.value) {
+    data.latarPustaka = f.elements.pustakaLatar.value; body.set("background", "");
+  }
+  isiTema(data);
+  body.set("data", JSON.stringify(data));
+  for (const n of ["photo", "music", "background"]) if (f.elements[n].files[0]) body.set(n, f.elements[n].files[0]);
+  if (f.elements.hapuslatar.checked && !f.elements.background.files[0]) body.set("background", "");
+  await call(editId ? API + "/" + editId : API, { method: editId ? "PATCH" : "POST", body });
+  reset(); load(); alert("Undangan disimpan");
+};
+
+// ===== Pratinjau tata letak (memakai halaman undangan asli, belum disimpan) =====
+let jeda, alamat = [];
+const layar = $("layar"), panelAset = $("aset").closest("details");
+function sinkronTema() {
+  document.querySelectorAll(".tema button").forEach(b => b.classList.toggle("aktif", b.dataset.tema === f.template.value));
+}
+function segarkan() {
+  sinkronTema();
+  clearTimeout(jeda);
+  jeda = setTimeout(() => { if (!$("panel").hidden) layar.src = "/?tinjau=1&t=" + Date.now(); }, 400);
+}
+function rancangan() {
+  alamat.forEach(URL.revokeObjectURL); alamat = [];
+  const gambar = (n, hapus) => {
+    const file = f.elements[n].files[0];
+    if (file) { const u = URL.createObjectURL(file); alamat.push(u); return u; }
+    return !hapus && lama[n] ? `/api/files/${lama.collectionId}/${lama.id}/${lama[n]}` : "";
+  };
+  const data = Object.fromEntries(keys.map(k => [k, f.elements[k].value]));
+  data.efek = [...f.querySelectorAll('[name="efek"]:checked')].map(c => c.value).join(",");
+  data.hiasan = {};
+  isiTema(data);
+  const r = { title: f.elements.title.value || "Pratinjau", template: f.template.value, data,
+    photo: gambar("photo"), background: gambar("background", f.elements.hapuslatar.checked) };
+  if (!f.elements.photo.files[0] && f.elements.pustakaFoto.value) { data.fotoPustaka = f.elements.pustakaFoto.value; r.photo = ""; }
+  if (!f.elements.background.files[0] && !f.elements.hapuslatar.checked && f.elements.pustakaLatar.value) { data.latarPustaka = f.elements.pustakaLatar.value; r.background = ""; }
+  posisi.forEach((p, i) => {
+    const n = i + 1;
+    data.hiasan[n] = { gerak: f.elements["gerak" + n].value, lebar: f.elements["lebar" + n].value };
+    const hapus = f.elements["hapus" + n].checked, dariPustaka = f.elements["pustaka" + n].value;
+    const baru = f.elements["aset" + n].files[0];
+    if (!baru && !hapus && dariPustaka) data.hiasan[n].pustaka = dariPustaka;
+    r["aset" + n] = !baru && dariPustaka ? "" : gambar("aset" + n, hapus);
+  });
+  return r;
+}
+addEventListener("message", e => {
+  if (e.origin === location.origin && e.source === layar.contentWindow && e.data === "siap") e.source.postMessage(rancangan(), location.origin);
+});
+f.addEventListener("input", segarkan);
+f.addEventListener("change", segarkan);
+panelAset.addEventListener("toggle", segarkan);
+
+// ===== Isi tema yang bisa diedit =====
+const kunciTeks = ["pembuka", "tombol", "salam", "judulAcara", "judulLokasi", "judulTurut", "penutup"];
+function isiTema(data) {
+  data.teks = {};
+  kunciTeks.forEach(k => { const v = f.elements["teks_" + k].value.trim(); if (v) data.teks[k] = v; });
+  if (f.elements.pakaiWarna.checked) data.warna = { utama: f.elements.warna_utama.value, aksen: f.elements.warna_aksen.value, latar: f.elements.warna_latar.value };
+  data.adegan = {};
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(n => { const v = f.elements["pustakaAdegan" + n].value; if (v) data.adegan[n] = v; });
+  data.sembunyi = [...f.querySelectorAll('[name="sembunyi"]:checked')].map(c => c.value).join(",");
+}
+function muatTema(d) {
+  kunciTeks.forEach(k => f.elements["teks_" + k].value = (d.teks || {})[k] || "");
+  f.elements.pakaiWarna.checked = !!d.warna;
+  if (d.warna) for (const k of ["utama", "aksen", "latar"]) f.elements["warna_" + k].value = d.warna[k];
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(n => pilihPustaka("Adegan" + n, (d.adegan || {})[n] || ""));
+  f.querySelectorAll('[name="sembunyi"]').forEach(c => c.checked = String(d.sembunyi || "").split(",").includes(c.value));
+}
+
+// ===== Pustaka aset =====
+const API_PUSTAKA = "/api/collections/pustaka/records";
+const slot = [1, 2, 3, 4, 5, 6, "Latar", "Foto", "Adegan1", "Adegan2", "Adegan3", "Adegan4", "Adegan5", "Adegan6", "Adegan7", "Adegan8", "Adegan9", "Adegan10"];
+function pilihPustaka(n, nilai) {
+  const s = f.elements["pustaka" + n];
+  if (nilai && ![...s.options].some(o => o.value === nilai)) s.add(new Option("(aset tersimpan)", nilai));
+  s.value = nilai;
+}
+async function muatPustaka() {
+  const res = await fetch(API_PUSTAKA + "?sort=-created&perPage=500", { headers: { Authorization: token } });
+  const kotak = $("pDaftar");
+  if (!res.ok) { kotak.textContent = "Pustaka belum siap. Pastikan 3_pustaka.js ada di pb_migrations, lalu jalankan ulang PocketBase."; return; }
+  const daftar = (await res.json()).items;
+  kotak.textContent = daftar.length ? "" : "Pustaka masih kosong.";
+  const pilihan = slot.map(n => f.elements["pustaka" + n].value);
+  slot.forEach(n => f.elements["pustaka" + n].length = 1);
+  for (const x of daftar) {
+    const url = `/api/files/${x.collectionId}/${x.id}/${x.gambar}`;
+    slot.forEach(n => f.elements["pustaka" + n].add(new Option(x.nama, url)));
+    const kartu = document.createElement("div"); kartu.style.cssText = "width:90px;text-align:center;font-size:12px";
+    const img = document.createElement("img"); img.src = url; img.alt = x.nama; img.style.cssText = "width:80px;height:80px;object-fit:contain";
+    const nama = document.createElement("div"); nama.textContent = x.nama;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Hapus"; b.style.cssText = "font-size:12px;padding:2px 8px";
+    b.onclick = async () => {
+      if (!confirm("Hapus " + x.nama + " dari pustaka? Undangan yang memakainya akan kehilangan gambar ini.")) return;
+      await call(API_PUSTAKA + "/" + x.id, { method: "DELETE" }); muatPustaka(); segarkan();
+    };
+    kartu.append(img, nama, b); kotak.append(kartu);
+  }
+  pilihan.forEach((v, i) => pilihPustaka(slot[i], v));
+}
+$("pNama").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
+$("pTambah").onclick = async () => {
+  const files = [...$("pFile").files];
+  if (!files.length) return alert("Pilih gambar dulu.");
+  for (const [i, file] of files.entries()) {
+    const body = new FormData();
+    const nama = $("pNama").value.trim();
+    body.set("nama", nama ? nama + (files.length > 1 ? " " + (i + 1) : "") : file.name.replace(/\.[^.]+$/, ""));
+    body.set("gambar", file);
+    await call(API_PUSTAKA, { method: "POST", body });
+  }
+  $("pNama").value = $("pFile").value = ""; muatPustaka();
+};
+
+// ===== Template siap pakai (gambar digambar langsung dengan SVG) =====
+const svg = (w, h, isi) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${isi}</svg>`;
+const bunga = (x, y, s, warna, inti) => `<g transform="translate(${x} ${y}) scale(${s})">` +
+  [0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-34" rx="24" ry="36" fill="${warna}" transform="rotate(${r})"/>`).join("") + `<circle r="18" fill="${inti}"/></g>`;
+const daun = (x, y, r, warna) => `<path d="M0 0Q45-38 100 0Q45 38 0 0Z" fill="${warna}" transform="translate(${x} ${y}) rotate(${r})"/>`;
+const sudut = (b1, b2, hijau, inti) => svg(400, 400,
+  daun(90, 90, 5, hijau) + daun(90, 90, 85, hijau) + daun(130, 60, -18, hijau) + daun(60, 130, 108, hijau) + daun(100, 100, 45, hijau) +
+  daun(240, 45, 15, hijau) + daun(45, 240, 75, hijau) +
+  bunga(85, 85, 1.15, b1, inti) + bunga(190, 55, 0.65, b2, inti) + bunga(55, 190, 0.65, b2, inti));
+const balik = s => svg(400, 400, `<g transform="translate(400 0) scale(-1 1)">${s.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`);
+const lentera = warna => svg(300, 420, [[70, 150], [150, 250], [230, 110]].map(([x, p]) =>
+  `<path d="M${x} 0V${p}" stroke="${warna}" stroke-width="3"/><g transform="translate(${x} ${p})"><path d="M-14 0H14L30 24H-30Z" fill="${warna}"/><path d="M-30 24Q-48 66-22 110H22Q48 66 30 24Z" fill="#ffd97a" stroke="${warna}" stroke-width="5"/><path d="M0 24V110" stroke="${warna}" stroke-width="3"/><path d="M-22 110H22L10 128H-10Z" fill="${warna}"/></g>`).join(""));
+const latar = (atas, bawah, garis, tambahan) => svg(1080, 1920,
+  `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${atas}"/><stop offset="1" stop-color="${bawah}"/></linearGradient></defs>` +
+  `<rect width="1080" height="1920" fill="url(#g)"/>${tambahan}` +
+  `<path d="M60 1860V540C60 270 340 190 540 60C740 190 1020 270 1020 540V1860Z" fill="none" stroke="${garis}" stroke-width="6"/>` +
+  `<path d="M84 1836V552C84 300 350 220 540 90C730 220 996 300 996 552V1836Z" fill="none" stroke="${garis}" stroke-width="2"/>`);
+const titik = warna => Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 397) % 1080}" cy="${(i * 733) % 1920}" r="${2 + i % 4}" fill="${warna}" opacity=".6"/>`).join("");
+const geometri = warna => `<defs><pattern id="p" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M60 12L74 46L108 60L74 74L60 108L46 74L12 60L46 46Z" fill="none" stroke="${warna}" stroke-width="2"/></pattern></defs><rect width="1080" height="1920" fill="url(#p)" opacity=".35"/>`;
+
+const mawar = sudut("#c0607a", "#e3a4b2", "#8a9a6b", "#e6c36a"), taman = sudut("#ffffff", "#cfe0c8", "#4f7a5e", "#d4af37");
+const emas = sudut("#d4af37", "#f0d98c", "#7d8f6a", "#fff3c4");
+const TEMPLATE = [
+  { nama: "Mawar Klasik", warna: "mawar", latar: latar("#fbf3ee", "#f3dcdc", "#b9924c", ""), efek: "fade,slide,pulse,partikel",
+    hiasan: { 1: [mawar, "ayun", 36], 3: [balik(mawar), "ayun", 36] } },
+  { nama: "Taman Hijau", warna: "hijau", latar: latar("#f4f8f1", "#dbe8d8", "#a8883f", ""), efek: "fade,zoom,pulse",
+    hiasan: { 1: [taman, "layang", 34], 3: [balik(taman), "layang", 34] } },
+  { nama: "Malam Emas", warna: "navy", latar: latar("#0d1b33", "#1d3157", "#d4af37", titik("#f5e6a8")), efek: "fade,slide,pulse,typewriter",
+    hiasan: { 1: [lentera("#d4af37"), "ayun", 22], 3: [lentera("#d4af37"), "ayun", 22] } },
+  { nama: "Gerbang Islami", warna: "hijau", latar: latar("#fffaf0", "#f1e6c9", "#2f5d4a", geometri("#a8883f")), efek: "fade,slide,pulse",
+    hiasan: { 1: [emas, "masuk", 30], 3: [balik(emas), "masuk", 30] } },
+];
+const jadiAlamat = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+function isiFile(nama, isi) {
+  const d = new DataTransfer();
+  if (isi) d.items.add(new File([isi], nama + ".svg", { type: "image/svg+xml" }));
+  f.elements[nama].files = d.files;
+}
+function pakaiTemplate(t) {
+  if (!confirm("Pakai " + t.nama + "? Latar, hiasan, warna, dan animasi di formulir akan diganti.")) return;
+  f.template.value = t.warna;
+  isiFile("background", t.latar);
+  f.elements.hapuslatar.checked = false;
+  f.elements.pustakaLatar.value = "";
+  posisi.forEach((p, i) => {
+    const n = i + 1, h = t.hiasan[n];
+    isiFile("aset" + n, h && h[0]);
+    f.elements["pustaka" + n].value = "";
+    f.elements["hapus" + n].checked = !h;
+    f.elements["gerak" + n].value = h ? h[1] : "diam";
+    f.elements["lebar" + n].value = h ? h[2] : 30;
+  });
+  f.querySelectorAll('[name="efek"]').forEach(c => c.checked = t.efek.split(",").includes(c.value));
+  panelAset.open = true;
+  segarkan();
+}
+for (const t of TEMPLATE) {
+  const b = document.createElement("button"); b.type = "button"; b.style.cssText = "width:90px;padding:4px;font-size:11px";
+  const kotak = document.createElement("div"); kotak.style.cssText = "position:relative;height:150px;overflow:hidden;margin-bottom:4px";
+  const gambar = (isi, gaya) => { const i = document.createElement("img"); i.src = jadiAlamat(isi); i.alt = ""; i.style.cssText = "position:absolute;top:0;margin:0;padding:0;border:0;border-radius:0;" + gaya; kotak.append(i); };
+  gambar(t.latar, "left:0;width:100%;height:100%;object-fit:cover");
+  gambar(t.hiasan[1][0], "left:0;width:36%"); gambar(t.hiasan[3][0], "right:0;width:36%");
+  b.append(kotak, t.nama); b.onclick = () => pakaiTemplate(t); $("galeri").append(b);
+}
+</script>
+<script>
+// ===== Unduh thumbnail dan video: merekam HALAMAN UNDANGAN ASLI =====
+const LEBAR_HP = 390, TINGGI_HP = 693; // layar 9:16
+const tunggu = ms => new Promise(ok => setTimeout(ok, ms));
+const namaFile = r => (r.title || "undangan").replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/\s+/g, "-") || "undangan";
+function unduh(blob, nama) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nama; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const unduhThumbnail = r => bukaPerekam(r, false);
+const unduhVideo = r => bukaPerekam(r, true);
+
+function bukaPerekam(r, video) {
+  if (document.getElementById("perekam")) return;
+  const lapis = document.createElement("div");
+  lapis.id = "perekam";
+  lapis.style.cssText = "position:fixed;inset:0;z-index:9999;background:#1d1b2e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box";
+  lapis.innerHTML = `<div data-kotak style="position:relative;overflow:hidden;flex:none;background:#fff;isolation:isolate"><iframe title="Rekaman undangan" style="position:absolute;left:0;top:0;border:0;transform-origin:0 0;width:${LEBAR_HP}px;height:${TINGGI_HP}px"></iframe></div>
+    <p data-pesan style="color:#fff;margin:0;text-align:center;font:14px system-ui,sans-serif"></p>
+    <div style="display:flex;gap:8px"><button type="button" data-mulai>${video ? "Mulai rekam" : "Ambil gambar"}</button><button type="button" data-tutup>Tutup</button></div>`;
+  document.body.appendChild(lapis);
+  const $$ = s => lapis.querySelector(s);
+  const kotak = $$("[data-kotak]"), bingkai = $$("iframe"), pesan = $$("[data-pesan]"), mulai = $$("[data-mulai]");
+  let batal = false, aliran;
+
+  const ukur = () => {
+    const s = Math.min((innerHeight - 110) / TINGGI_HP, (innerWidth - 20) / LEBAR_HP);
+    kotak.style.width = Math.floor(LEBAR_HP * s) + "px"; kotak.style.height = Math.floor(TINGGI_HP * s) + "px";
+    bingkai.style.transform = "scale(" + s + ")";
+  };
+  addEventListener("resize", ukur); ukur();
+
+  // Muat ulang halaman undangan dari awal dan kirim data yang tersimpan
+  const muat = async () => {
+    await new Promise((ok, gagal) => {
+      const lewat = setTimeout(() => { removeEventListener("message", siap); gagal(new Error("Halaman undangan tidak merespons.")); }, 15000);
+      const siap = e => {
+        if (e.origin !== location.origin || e.source !== bingkai.contentWindow || e.data !== "siap") return;
+        clearTimeout(lewat); removeEventListener("message", siap); e.source.postMessage(r, location.origin); ok();
+      };
+      addEventListener("message", siap);
+      bingkai.src = "/?tinjau=1&t=" + Date.now();
+    });
+    const doc = () => bingkai.contentDocument;
+    for (let i = 0; i < 100 && !doc().getElementById("open"); i++) await tunggu(100);
+    if (!doc().getElementById("open")) throw new Error("Tombol Buka undangan tidak ditemukan.");
+    // Garis gulir dan pemutar musik tidak ikut terekam
+    doc().head.insertAdjacentHTML("beforeend", "<style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}#lagu{display:none}</style>");
+    await doc().fonts.ready;
+    await Promise.race([Promise.all([...doc().images].map(i => i.decode().catch(() => {}))), tunggu(8000)]);
+  };
+  const tutup = () => {
+    batal = true; aliran?.getTracks().forEach(t => t.stop());
+    removeEventListener("resize", ukur); lapis.remove();
+  };
+  $$("[data-tutup]").onclick = tutup;
+  pesan.textContent = "Tekan tombol, lalu di kotak browser pilih TAB INI dan klik Bagikan. Agar lebih tajam, tekan F11 dulu.";
+  muat().catch(e => pesan.textContent = e.message);
+
+  mulai.onclick = async () => {
+    if (!navigator.mediaDevices?.getDisplayMedia || !window.CropTarget) {
+      pesan.textContent = "Fitur ini butuh Chrome atau Edge terbaru di laptop, dibuka lewat alamat 127.0.0.1 atau https."; return;
+    }
+    mulai.disabled = true;
+    const suara = new AudioContext();
+    let gambarTerus = false;
+    try {
+      aliran = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, cursor: "never" }, audio: false, preferCurrentTab: true });
+      const jalur = aliran.getVideoTracks()[0];
+      try { await jalur.cropTo(await CropTarget.fromElement(kotak)); }
+      catch (e) { throw new Error("Yang dipilih bukan tab ini. Coba lagi dan pilih TAB INI."); }
+      pesan.textContent = "Menyiapkan… jauhkan kursor dari gambar dan jangan pindah tab.";
+      await tunggu(600); ukur();
+      await muat();
+
+      const layarRekam = document.createElement("video");
+      layarRekam.muted = true; layarRekam.srcObject = aliran; await layarRekam.play();
+      await tunggu(2500); // animasi sampul selesai
+      if (batal) return;
+
+      if (!video) {
+        const k = document.createElement("canvas"); k.width = layarRekam.videoWidth; k.height = layarRekam.videoHeight;
+        k.getContext("2d").drawImage(layarRekam, 0, 0);
+        k.toBlob(b => unduh(b, namaFile(r) + "-thumbnail.png"), "image/png");
+        pesan.textContent = "Thumbnail sudah diunduh.";
+        return;
+      }
+
+      const k = document.createElement("canvas"); k.width = 720; k.height = 1280;
+      const c = k.getContext("2d");
+      gambarTerus = true;
+      const salin = () => { if (!gambarTerus) return; c.drawImage(layarRekam, 0, 0, 720, 1280); requestAnimationFrame(salin); };
+      salin();
+      const hasil = k.captureStream(30);
+      let musik;
+      if (r.music) {
+        try {
+          const data = await suara.decodeAudioData(await (await fetch(`/api/files/${r.collectionId}/${r.id}/${r.music}`)).arrayBuffer());
+          const tujuan = suara.createMediaStreamDestination();
+          musik = suara.createBufferSource(); musik.buffer = data; musik.loop = true; musik.connect(tujuan);
+          hasil.addTrack(tujuan.stream.getAudioTracks()[0]); await suara.resume();
+        } catch (e) { alert("Musik tidak bisa dibaca, video dibuat tanpa suara."); }
+      }
+      const jenis = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+      const rekam = new MediaRecorder(hasil, { mimeType: jenis, videoBitsPerSecond: 2500000 }), potong = [];
+      rekam.ondataavailable = e => e.data.size && potong.push(e.data);
+      const selesai = new Promise(ok => rekam.onstop = ok);
+      rekam.start(); musik?.start();
+      pesan.textContent = "Sedang merekam…";
+      const putus = () => batal || jalur.readyState === "ended";
+
+      await tunggu(2000); // sampul
+      const jendela = bingkai.contentWindow, doc = bingkai.contentDocument;
+      const lagu = doc.getElementById("lagu"); if (lagu) lagu.muted = true; // musik sudah ditambahkan langsung ke video
+      doc.getElementById("open").click();
+      doc.documentElement.style.scrollBehavior = "auto";
+      await tunggu(2000);
+      // Gulir pelan sampai bawah, paling lama 60 detik
+      const awal = performance.now(), asal = jendela.scrollY;
+      await new Promise(ok => {
+        let y = asal, lalu = awal;
+        const gulir = kini => {
+          const maks = doc.documentElement.scrollHeight - jendela.innerHeight;
+          const laju = Math.max(90, maks / 60); // piksel per detik
+          y = Math.min(maks, y + laju * Math.max(0, kini - lalu) / 1000); lalu = Math.max(lalu, kini);
+          jendela.scrollTo(0, y);
+          if (putus() || y >= maks || kini - awal > 75000) return ok();
+          requestAnimationFrame(gulir);
+        };
+        requestAnimationFrame(gulir);
+      });
+      if (!putus()) await tunggu(2500);
+      rekam.stop(); await selesai;
+      if (batal) return;
+      unduh(new Blob(potong, { type: jenis }), namaFile(r) + (jenis.startsWith("video/mp4") ? ".mp4" : ".webm"));
+      pesan.textContent = jalur.readyState === "ended" ? "Berbagi layar dihentikan, video yang terunduh belum lengkap." : "Video sudah diunduh.";
+    } catch (e) {
+      if (!batal) pesan.textContent = e.name === "NotAllowedError" ? "Berbagi layar dibatalkan. Tekan tombol lagi lalu klik Bagikan." : "Gagal: " + e.message;
+    } finally {
+      gambarTerus = false; aliran?.getTracks().forEach(t => t.stop()); suara.close(); mulai.disabled = false;
+    }
+  };
+}
+</script>
+</body>
+</html>

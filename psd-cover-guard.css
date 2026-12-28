@@ -1,0 +1,19 @@
+html.psd-template-active .cover-card,
+html.psd-template-active .cover-title,
+html.psd-template-active .cover-subtitle,
+html.psd-template-active .guest-greeting,
+html.psd-template-active .btn-open,
+html.psd-template-active [data-default-cover],
+html.psd-template-active #cover-default-text,
+body.psd-template-active .cover-card,
+body.psd-template-active .cover-title,
+body.psd-template-active .cover-subtitle,
+body.psd-template-active .guest-greeting,
+body.psd-template-active .btn-open,
+body.psd-template-active [data-default-cover],
+body.psd-template-active #cover-default-text {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
