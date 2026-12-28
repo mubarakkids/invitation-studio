@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ekspor undangan</title><link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+<h1>Ekspor undangan</h1>
+<form id="login" class="card">
+  <input name="identity" type="email" placeholder="Email admin" required>
+  <input name="password" type="password" placeholder="Kata sandi" required>
+  <button>Masuk</button>
+</form>
+<div id="daftar"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let token = "";
+async function ambil(url, opt) {
+  const res = await fetch(url, opt);
+  if (!res.ok) throw new Error("Gagal memuat " + url.split("?")[0] + " (" + res.status + ")");
+  return res;
+}
+const keData = async url => {
+  const blob = await (await ambil(url)).blob();
+  return new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(blob); });
+};
+const ganti = (teks, cari, baru) => {
+  if (!teks.includes(cari)) throw new Error("index.html tidak cocok, bagian ini tidak ada: " + cari);
+  return teks.split(cari).join(baru);
+};
+const escapeTitle = value => String(value || "").replace(/[&<>"']/g, ch => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[ch]));
+async function ekspor(r) {
+  const d = JSON.parse(JSON.stringify(r.data || {}));
+  const jadi = { id: r.id, collectionId: r.collectionId, title: r.title, template: r.template, data: d };
+  const alamat = (nama, pustaka) => nama ? `/api/files/${r.collectionId}/${r.id}/${nama}` : String(pustaka || "").startsWith("/api/files/") ? pustaka : "";
+  const sumber = { photo: alamat(r.photo, d.fotoPustaka), background: alamat(r.background, d.latarPustaka), music: alamat(r.music) };
+  for (let n = 1; n <= 6; n++) {
+    const set = (d.hiasan || {})[n] || {};
+    sumber["aset" + n] = alamat(r["aset" + n], set.pustaka);
+    delete set.pustaka;
+  }
+  delete d.fotoPustaka; delete d.latarPustaka;
+  for (const k in sumber) jadi[k] = sumber[k] ? await keData(sumber[k]) : "";
+
+  let html = await (await ambil("/index.html", { cache: "no-store" })).text();
+  const css = await (await ambil("/style.css", { cache: "no-store" })).text();
+  html = ganti(html, '<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>");
+  html = ganti(html, '<link rel="stylesheet" href="psd-cover-guard.css">', "");
+  html = ganti(html, '<script defer src="/js/export-core.js"></script>', "");
+  html = ganti(html, '<script defer src="/js/psd-cover-guard.js"></script>', "");
+  html = ganti(html, '<script defer src="/js/animasi.js"></script>', "");
+  html = ganti(html, "/^(blob:|\\/)/", "/^(blob:|data:|\\/)/");
+  html = ganti(html, "<title>Undangan</title>", "<title>" + escapeTitle(r.title) + "</title>");
+  const tanam = `<script>
+const R = ${JSON.stringify(jadi).replace(/</g, "\\u003c")};
+const asli = window.fetch;
+window.fetch = (u, o) => String(u).startsWith("/api/collections/invitations/records/") ? Promise.resolve(new Response(JSON.stringify(R))) : asli(u, o);
+const p = new URLSearchParams(location.search);
+if (!p.get("id")) { p.set("id", R.id); history.replaceState(null, "", "?" + p); }
+<\/script>`;
+  html = ganti(html, '<meta charset="utf-8">', '<meta charset="utf-8">' + tanam);
+
+  const blob = new Blob([html], { type: "text/html" });
+  const mb = blob.size / 1048576;
+  if (mb > 25) return alert("File " + mb.toFixed(1) + " MB, melebihi batas 25 MB. Perkecil foto, latar, atau musik, lalu simpan dan ekspor lagi.");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    token = (await (await ambil("/api/collections/_superusers/auth-with-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) })).json()).token;
+    const { items } = await (await ambil("/api/collections/invitations/records?sort=-created&perPage=200", { headers: { Authorization: token } })).json();
+    e.target.hidden = true;
+    for (const r of items) {
+      const b = document.createElement("button");
+      b.textContent = "Unduh untuk online: " + r.title;
+      b.onclick = () => ekspor(r).catch(x => alert(x.message));
+      $("daftar").append(b);
+    }
+  } catch (x) { alert("Gagal masuk. Periksa email dan sandi."); }
+};
+</script>
+</body>
+</html>

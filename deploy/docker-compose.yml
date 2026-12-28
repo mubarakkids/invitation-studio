@@ -1,0 +1,27 @@
+services:
+  pocketbase:
+    image: ghcr.io/pocketbase/pocketbase:latest
+    restart: unless-stopped
+    command: serve --http=0.0.0.0:8090 --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations
+    volumes:
+      - ../pb_data:/pb/pb_data
+      - ../pb_migrations:/pb/pb_migrations:ro
+    expose:
+      - "8090"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - pocketbase
+
+volumes:
+  caddy-data:
+  caddy-config:

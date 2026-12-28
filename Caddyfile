@@ -1,0 +1,11 @@
+# Ganti dengan domain Anda
+namaanda.duckdns.org {
+	# Hanya jalur tamu yang dibuka. Halaman admin tetap lokal.
+	@tamu path / /index.html /style.css /api/collections/invitations/records/* /api/files/*
+	handle @tamu {
+		reverse_proxy 127.0.0.1:8090
+	}
+	handle {
+		respond "Tidak ditemukan" 404
+	}
+}

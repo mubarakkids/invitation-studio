@@ -1,0 +1,10 @@
+pb_data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.exe
+.env
+deploy/.env
+.DS_Store
+Thumbs.db
